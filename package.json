@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node test-physics-sim.js && node test-game-manager.js && node test-new-levels.js"
+    "test": "node test-physics-sim.js && node test-game-manager.js && node test-new-levels.js",
+    "pretest": "npm run build && node bundle-single-file.js"
   },
   "dependencies": {
     "matter-js": "^0.20.0"
