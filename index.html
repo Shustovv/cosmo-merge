@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0f172a">
+  <title>DropTop</title>
+  <style>
+    .app-splash-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 99990;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: radial-gradient(circle at 50% 35%, #2e3b7a 0%, #141c3c 60%, #0f172a 100%);
+      color: #ffffff;
+      font-family: system-ui, -apple-system, sans-serif;
+      transition: opacity 0.28s ease;
+    }
+    .app-splash-loader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .app-splash-logo {
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      text-shadow: 0 4px 0 #4c1d95, 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+    .app-splash-spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3.5px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #38bdf8;
+      animation: appSplashSpin 0.8s linear infinite;
+    }
+    .app-splash-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: #cbd5e1;
+      letter-spacing: 0.3px;
+    }
+    @keyframes appSplashSpin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="appSplashLoader" class="app-splash-loader" aria-hidden="true">
+    <div class="app-splash-logo">DropTop</div>
+    <div class="app-splash-spinner"></div>
+    <div class="app-splash-text">Загрузка...</div>
+  </div>
+  <div id="startupFallbackBanner" class="startup-fallback-banner" role="alert">
+    <strong>⚠️ Встроенный просмотрщик отключил скрипты</strong>
+    <span>iOS QuickLook / Telegram / HTML Viewer блокируют кнопки в локальных HTML-файлах.<br>• На <b>Android</b>: откройте файл через Google Chrome.<br>• На <b>iPhone</b>: откройте игру в Safari по веб-ссылке (например, через Netlify / хостинг).</span>
+  </div>
+  <div id="app">
+    <div class="game-wrapper">
+
+      <!-- Главное меню -->
+      <section id="screenMenu" class="game-screen active">
+        <header class="menu-top-bar">
+          <div class="header-coin-pill" id="menuCoinPill" title="Открыть магазин бустеров">
+            <span class="coin-icon">🪙</span>
+            <span class="coin-amount" id="menuCoinsAmount">0</span>
+          </div>
+          <div class="top-spacer"></div>
+          <button id="menuDailyBtn" class="menu-daily-pill" title="Ежедневный бонус" aria-label="Открыть ежедневный бонус">
+            <span>🎁</span>
+            <span>Бонус</span>
+            <span id="dailyAvailableBadge" class="daily-dot-badge" style="display:none;">!</span>
+          </button>
+          <button id="menuSettingsTopBtn" class="icon-btn settings-open-btn" title="Настройки" aria-label="Открыть настройки">
+            <svg class="ui-icon-svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </header>
+
+        <main class="menu-content">
+          <div class="menu-logo-wrap">
+            <svg class="star-sparkle left" viewBox="0 0 24 24">
+              <polygon points="12,1 15,9 23,12 15,15 12,23 9,15 1,12 9,9" fill="#ffffff" filter="drop-shadow(0 0 4px #c084fc)"/>
+            </svg>
+            <h1 class="droptop-logo" aria-label="DropTop">
+              <span class="logo-char c-1">D</span><span class="logo-char c-2">r</span><span class="logo-char c-3">o</span><span class="logo-char c-4">p</span><span class="logo-char c-5">T</span><span class="logo-char c-6">o</span><span class="logo-char c-7">p</span>
+            </h1>
+            <svg class="star-sparkle right" viewBox="0 0 24 24">
+              <polygon points="12,1 15,9 23,12 15,15 12,23 9,15 1,12 9,9" fill="#ffffff" filter="drop-shadow(0 0 4px #c084fc)"/>
+            </svg>
+          </div>
+
+          <div class="menu-record-pill">
+            <svg class="trophy-gold-svg" viewBox="0 0 24 24" fill="none">
+              <path d="M7 4H17V9C17 11.76 14.76 14 12 14C9.24 14 7 11.76 7 9V4Z" fill="#fbbf24" stroke="#d97706" stroke-width="1.6"/>
+              <path d="M7 6H4C3.45 6 3 6.45 3 7C3 8.66 4.34 10 6 10H7" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M17 6H20C20.55 6 21 6.45 21 7C21 8.66 19.66 10 18 10H17" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M12 14V17M9 20H15M10 17H14V20H10V17Z" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <span class="menu-record-label">Рекорд: <strong id="menuBestScore">0</strong></span>
+          </div>
+
+          <div class="menu-actions-stack">
+            <button id="menuPlayBtn" class="menu-play-btn" aria-label="Играть">
+              <svg class="play-triangle-svg" viewBox="0 0 24 24" fill="none">
+                <path d="M7 5.2C7 4.4 7.9 3.9 8.6 4.3L19.2 11.1C19.8 11.5 19.8 12.5 19.2 12.9L8.6 19.7C7.9 20.1 7 19.6 7 18.8V5.2Z" fill="#ffffff"/>
+              </svg>
+              <span>ИГРАТЬ</span>
+            </button>
+
+            <button id="menuShopBtn" class="menu-white-btn" aria-label="Магазин бустеров">
+              <span class="menu-btn-icon-wrap">
+                <svg viewBox="0 0 24 24" class="menu-svg-icon" fill="none">
+                  <path d="M4 7h16l-1.5 12h-13L4 7z" fill="#f59e0b" stroke="#d97706" stroke-width="1.5"/>
+                  <path d="M8 7V5a4 4 0 0 1 8 0v2" stroke="#d97706" stroke-width="1.8" stroke-linecap="round"/>
+                  <circle cx="12" cy="13" r="2.5" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+                </svg>
+              </span>
+              <span class="menu-white-btn-title">МАГАЗИН</span>
+            </button>
+
+            <button id="menuCollectionBtn" class="menu-white-btn" aria-label="Коллекция">
+              <span class="menu-btn-icon-wrap">
+                <svg viewBox="0 0 24 24" class="menu-svg-icon" fill="none">
+                  <rect x="3" y="6" width="11" height="13" rx="3" fill="#f472b6" stroke="#db2777" stroke-width="1.4" transform="rotate(-12 3 6)"/>
+                  <rect x="7" y="4" width="11" height="13" rx="3" fill="#a855f7" stroke="#7e22ce" stroke-width="1.4" transform="rotate(3 7 4)"/>
+                  <rect x="11" y="5" width="11" height="13" rx="3" fill="#38bdf8" stroke="#0284c7" stroke-width="1.4" transform="rotate(14 11 5)"/>
+                </svg>
+              </span>
+              <span class="menu-white-btn-title">КОЛЛЕКЦИЯ</span>
+              <span id="collectionUnclaimedBadge" class="menu-btn-badge" style="display:none;">0</span>
+            </button>
+
+            <button id="menuAchievementsBtn" class="menu-white-btn" aria-label="Достижения">
+              <span class="menu-btn-icon-wrap">
+                <svg viewBox="0 0 24 24" class="menu-svg-icon" fill="none">
+                  <path d="M7 4H17V9C17 11.76 14.76 14 12 14C9.24 14 7 11.76 7 9V4Z" fill="#fbbf24" stroke="#d97706" stroke-width="1.6"/>
+                  <path d="M7 6H4C3.45 6 3 6.45 3 7C3 8.66 4.34 10 6 10H7" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M17 6H20C20.55 6 21 6.45 21 7C21 8.66 19.66 10 18 10H17" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M12 14V17M9 20H15M10 17H14V20H10V17Z" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="menu-white-btn-title">ДОСТИЖЕНИЯ</span>
+              <span id="achievementsUnclaimedBadge" class="menu-btn-badge" style="display:none;">0</span>
+            </button>
+          </div>
+
+          <button id="menuSettingsBtn" class="menu-settings-pill" aria-label="Настройки">
+            <svg class="settings-gear-svg" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span>НАСТРОЙКИ</span>
+          </button>
+        </main>
+      </section>
+
+
+      <!-- Выбор локации -->
+      <section id="screenLevels" class="game-screen">
+        <header class="levels-top-bar">
+          <button id="levelsBackBtn" class="icon-btn" title="Назад в главное меню" aria-label="Назад">
+            <svg class="ui-icon-svg" viewBox="0 0 24 24" fill="none">
+              <path d="M15 19l-7-7 7-7" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div class="header-coin-pill" id="levelsCoinPill" title="Открыть магазин бустеров">
+            <span class="coin-icon">🪙</span>
+            <span class="coin-amount" id="levelsCoinsAmount">0</span>
+          </div>
+          <button id="levelsSettingsBtn" class="icon-btn settings-open-btn" title="Настройки" aria-label="Открыть настройки">
+            <svg class="ui-icon-svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </header>
+
+        <h2 class="levels-screen-title">ВЫБЕРИ ЛОКАЦИЮ</h2>
+
+        <!-- Контейнер дейтинг-колоды карточек со стрелками -->
+        <div class="deck-outer-area">
+          <button id="deckPrevBtn" class="deck-arrow-btn prev" aria-label="Предыдущая локация">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M15 18l-6-6 6-6" stroke="#4c1d95" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div class="deck-viewport">
+            <div id="tinderDeck" class="deck-cards-stack">
+              <!-- Карточки наполняются динамически AppNavigation -->
+            </div>
+          </div>
+
+          <button id="deckNextBtn" class="deck-arrow-btn next" aria-label="Следующая локация">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M9 18l6-6-6-6" stroke="#4c1d95" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Индикатор точек пагинации -->
+        <div id="deckDots" class="deck-dots-bar">
+          <!-- Точки заполняются динамически -->
+        </div>
+      </section>
+
+
+      <!-- Игровой экран -->
+      <section id="screenGame" class="game-screen">
+        <header class="header-bar">
+          <button id="gameHomeBtn" class="icon-btn" title="Выбор локаций" aria-label="Выбор локаций">
+            <svg class="ui-icon-svg" viewBox="0 0 24 24" fill="none">
+              <path d="M3 10l9-7 9 7v10a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1V10z" fill="#ffffff" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div class="score-box">
+            <span class="score-label">СЧЁТ</span>
+            <span id="currentScore" class="score-val">0</span>
+          </div>
+
+          <div class="best-box">
+            <svg class="crown-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z" fill="rgba(251, 191, 36, 0.25)"></path>
+            </svg>
+            <div class="best-data">
+              <span class="score-label">РЕКОРД</span>
+              <span id="bestScore" class="best-val">0</span>
+            </div>
+          </div>
+
+          <div class="next-box">
+            <span class="score-label">СЛЕДУЮЩАЯ</span>
+            <canvas id="nextCanvas" class="next-preview-canvas" width="48" height="48"></canvas>
+          </div>
+
+          <div class="header-actions">
+            <button id="guideBtn" class="icon-btn" title="Эволюция планет и правила игры" aria-label="Эволюция планет и правила игры">
+              <svg class="ui-icon-svg" viewBox="0 0 24 24" fill="none">
+                <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-22 12 12)" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="12" cy="12" r="5.5" fill="#ffffff"/>
+                <path d="M3 12.8C4.5 15.2 8.8 16.2 13.2 15C16.2 14.1 18.8 12.6 19.4 11.2" stroke="#bae6fd" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>
+              </svg>
+            </button>
+            <button id="gameSettingsBtn" class="icon-btn settings-open-btn" title="Настройки" aria-label="Открыть настройки">
+              <svg class="ui-icon-svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Игровой холст -->
+        <main class="canvas-container" id="canvasContainer">
+          <canvas id="gameCanvas"></canvas>
+        </main>
+
+        <!-- Нижняя панель бустеров («Неон-Аврора» 3D Jelly) -->
+        <footer class="boosters-bar">
+          <button id="laserBtn" class="booster-btn booster-laser" title="Лазер: уничтожает выбранную планету" aria-label="Активировать лазер">
+            <span class="booster-badge" id="laserBadge">1</span>
+            <span class="booster-icon-wrap">
+              <svg class="booster-svg" viewBox="0 0 24 24" fill="none">
+                <path d="M14 2L4.5 13.5H11L8.5 22L19.5 10.5H13L14 2Z" fill="#ffffff" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="booster-name">Лазер</span>
+          </button>
+
+          <button id="gravityBtn" class="booster-btn booster-gravity" title="Грави-удар: встряхивает планеты импульсом" aria-label="Применить грави-удар">
+            <span class="booster-badge" id="gravityBadge">1</span>
+            <span class="booster-icon-wrap">
+              <svg class="booster-svg" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="3.5" fill="#ffffff"/>
+                <path d="M12 4C16.42 4 20 7.58 20 12C20 14.1 19.2 16 17.9 17.4" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+                <path d="M12 20C7.58 20 4 16.42 4 12C4 9.9 4.8 8 6.1 6.6" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="booster-name">Грави-удар</span>
+          </button>
+
+          <button id="secondChanceBtn" class="booster-btn booster-rescue" title="Спас-импульс: удаляет 35% верхних планет" aria-label="Применить спас-импульс">
+            <span class="booster-badge" id="secondChanceBadge">1</span>
+            <span class="booster-icon-wrap">
+              <svg class="booster-svg" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2.5L14.7 8.2L21 9.1L16.4 13.6L17.5 19.8L12 16.8L6.5 19.8L7.6 13.6L3 9.1L9.3 8.2L12 2.5Z" fill="#ffffff" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="booster-name">Спас-импульс</span>
+          </button>
+        </footer>
+      </section>
+
+
+      <!-- Модальные окна -->
+      <!-- Модальное окно Game Over -->
+      <div id="gameOverModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+        <div class="modal-card">
+          <h2 id="gameOverTitle" class="modal-title">СВЕРХКРИТИЧЕСКАЯ МАССА</h2>
+          <p id="gameOverDesc" style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">
+            Планеты переполнили космический контейнер выше красной линии!
+          </p>
+          <div class="modal-score-wrap">
+            <div class="score-box">
+              <span class="score-label">СЧЁТ</span>
+              <span id="finalScore" class="score-val">0</span>
+            </div>
+            <div class="score-box">
+              <span class="score-label">РЕКОРД</span>
+              <span id="finalBestScore" class="best-val" style="font-size:22px;">0</span>
+            </div>
+          </div>
+
+          <div class="modal-coins-reward" id="modalCoinsRewardWrap">
+            <span class="reward-coins-label">НАГРАДА:</span>
+            <span class="reward-coins-val"><span class="coin-gold-icon">🪙</span> +<span id="gameOverEarnedCoins">0</span></span>
+          </div>
+
+          <div id="continueRow" class="continue-row">
+            <button id="modalSecondChanceBtn" class="continue-btn continue-ad-btn" aria-label="Продолжить игру за просмотр ролика (1 раз за партию)">
+              <svg class="btn-inline-svg" viewBox="0 0 24 24" fill="none">
+                <polygon points="7,5 19,12 7,19" fill="#ffffff" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+              <span id="modalSecondChanceText">Продолжить</span>
+              <span id="modalSecondChanceAdBadge" class="continue-ad-badge" aria-hidden="true">🎬×3</span>
+            </button>
+            <button id="modalContinueCoinsBtn" class="continue-btn continue-coins-btn" aria-label="Купить продолжение игры за монеты">
+              <svg class="btn-inline-svg" viewBox="0 0 24 24" fill="none">
+                <polygon points="7,5 19,12 7,19" fill="#fef08a" stroke="#fef08a" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+              <span id="modalContinueCoinsText">За 150 🪙</span>
+            </button>
+          </div>
+
+          <button id="modalRestartBtn" class="primary-btn restart-style" aria-label="Играть снова">
+            <svg class="btn-inline-svg" viewBox="0 0 24 24" fill="none">
+              <path d="M20 12A8 8 0 1 1 17.6 6.4" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+              <polygon points="21.5 2.5 22 8.5 16 8" fill="#ffffff" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
+            </svg>
+            <span>Играть снова</span>
+          </button>
+          <button id="modalHomeBtn" class="secondary-btn modal-home-btn" aria-label="Выйти домой к выбору уровней">
+            <svg class="btn-inline-svg" viewBox="0 0 24 24" fill="none">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            <span>Домой</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Модальное окно эволюции планет -->
+      <div id="guideModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+        <div class="modal-card">
+          <h2 id="guideTitle" class="modal-title">ЭВОЛЮЦИЯ СИНТЕЗА</h2>
+          <p style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:14px; text-align:center;">
+            Сбрасывайте планеты в контейнер. Одинаковые тела при соударении объединяются в планету следующего ранга. Откройте легендарную Сверхновую! При слиянии двух Сверхновых происходит Аннигиляция (+5000 очков). Не допускайте задержки планет выше красной черты.
+          </p>
+          <div id="evolutionList" class="evolution-list">
+            <!-- Заполняется динамически -->
+          </div>
+          <button id="closeGuideBtn" class="secondary-btn" aria-label="Закрыть справку">
+            Закрыть
+          </button>
+        </div>
+      </div>
+
+      <!-- Модальное окно Настроек -->
+      <div id="settingsModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="modal-card">
+          <h2 id="settingsTitle" class="modal-title">НАСТРОЙКИ</h2>
+          <div class="settings-options-list">
+            <div class="settings-row">
+              <span class="settings-label">Звуковые эффекты</span>
+              <button id="settingsSfxToggle" class="settings-toggle-btn">ВКЛ</button>
+            </div>
+            <div class="settings-row">
+              <span class="settings-label">Фоновая музыка</span>
+              <button id="settingsMusicToggle" class="settings-toggle-btn">ВКЛ</button>
+            </div>
+            <div class="settings-slider-row">
+              <div class="settings-slider-header">
+                <span class="settings-label">Громкость музыки</span>
+                <span id="settingsMusicVolLabel" class="settings-slider-val">50%</span>
+              </div>
+              <input type="range" id="settingsMusicVolume" class="settings-range-input" min="0" max="100" value="50" step="1" aria-label="Громкость музыки">
+            </div>
+            <div class="settings-row">
+              <span class="settings-label">Вибрация</span>
+              <button id="settingsHapticsToggle" class="settings-toggle-btn">ВКЛ</button>
+            </div>
+            <div class="settings-row">
+              <span class="settings-label">Сбросить рекорд</span>
+              <button id="settingsResetRecordBtn" class="secondary-btn" style="width:auto; padding:6px 14px; font-size:12px;">Сброс</button>
+            </div>
+            <div class="settings-row">
+              <span class="settings-label">Конфиденциальность</span>
+              <button id="settingsPrivacyBtn" class="secondary-btn" style="width:auto; padding:6px 14px; font-size:12px;">Открыть</button>
+            </div>
+          </div>
+          <p style="font-size:11px; color:var(--text-dim); margin: 16px 0 12px;">
+            DropTop v1.0.0 • Головоломка со слиянием
+          </p>
+          <button id="closeSettingsBtn" class="secondary-btn" aria-label="Закрыть настройки">
+            Готово
+          </button>
+        </div>
+      </div>
+
+      <!-- Модальное окно Магазина бустеров -->
+      <div id="shopModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+        <div class="modal-card shop-modal-card">
+          <div class="shop-header-row">
+            <h2 id="shopTitle" class="modal-title" style="margin:0;">МАГАЗИН</h2>
+            <div class="header-coin-pill" style="cursor:default;">
+              <span class="coin-icon">🪙</span>
+              <span class="coin-amount" id="shopModalCoinsAmount">0</span>
+            </div>
+          </div>
+          <p style="font-size:12px; color:var(--text-dim); margin: 6px 0 14px; text-align:center;">
+            Покупайте бустеры впрок. Лимит инвентаря: максимум 5 штук каждого типа.
+          </p>
+
+          <div class="shop-items-grid">
+            <!-- 1. Лазер / демонтаж -->
+            <div class="shop-item-card">
+              <div class="shop-item-icon-box laser-color">
+                <svg viewBox="0 0 24 24" fill="none" class="shop-item-svg">
+                  <path d="M14 2L4.5 13.5H11L8.5 22L19.5 10.5H13L14 2Z" fill="#ffffff" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="shop-item-info">
+                <div class="shop-item-name">Лазер / Демонтаж</div>
+                <div class="shop-item-stock" id="shopStockLaser">В запасе: 1 / 5</div>
+              </div>
+              <div class="shop-actions-row">
+                <button class="shop-buy-btn" id="buyLaserBtn" data-booster="laser">
+                  <span class="coin-tiny">🪙</span> 250
+                </button>
+                <button class="shop-ad-btn" id="adLaserBtn" title="Получить за просмотр рекламы" aria-label="Получить Лазер за рекламу">🎬</button>
+              </div>
+            </div>
+
+            <!-- 2. Грави-удар / вихрь -->
+            <div class="shop-item-card">
+              <div class="shop-item-icon-box gravity-color">
+                <svg viewBox="0 0 24 24" fill="none" class="shop-item-svg">
+                  <circle cx="12" cy="12" r="3.5" fill="#ffffff"/>
+                  <path d="M12 4C16.42 4 20 7.58 20 12C20 14.1 19.2 16 17.9 17.4" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="M12 20C7.58 20 4 16.42 4 12C4 9.9 4.8 8 6.1 6.6" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="shop-item-info">
+                <div class="shop-item-name">Вихрь / Перемешивание</div>
+                <div class="shop-item-stock" id="shopStockGravity">В запасе: 1 / 5</div>
+              </div>
+              <div class="shop-actions-row">
+                <button class="shop-buy-btn" id="buyGravityBtn" data-booster="gravity">
+                  <span class="coin-tiny">🪙</span> 250
+                </button>
+                <button class="shop-ad-btn" id="adGravityBtn" title="Получить за просмотр рекламы" aria-label="Получить Вихрь за рекламу">🎬</button>
+              </div>
+            </div>
+
+            <!-- 3. Спас-импульс / очистка -->
+            <div class="shop-item-card">
+              <div class="shop-item-icon-box rescue-color">
+                <svg viewBox="0 0 24 24" fill="none" class="shop-item-svg">
+                  <path d="M12 2.5L14.7 8.2L21 9.1L16.4 13.6L17.5 19.8L12 16.8L6.5 19.8L7.6 13.6L3 9.1L9.3 8.2L12 2.5Z" fill="#ffffff" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="shop-item-info">
+                <div class="shop-item-name">Спас-импульс / Очистка</div>
+                <div class="shop-item-stock" id="shopStockRescue">В запасе: 1 / 5</div>
+              </div>
+              <div class="shop-actions-row">
+                <button class="shop-buy-btn" id="buyRescueBtn" data-booster="rescue">
+                  <span class="coin-tiny">🪙</span> 250
+                </button>
+                <button class="shop-ad-btn" id="adRescueBtn" title="Получить за просмотр рекламы" aria-label="Получить Спас-импульс за рекламу">🎬</button>
+              </div>
+            </div>
+
+            <!-- 4. Набор «Трио» со скидкой -->
+            <div class="shop-item-card trio-card">
+              <div class="shop-item-icon-box trio-color">
+                <span style="font-size:18px;">🎁</span>
+              </div>
+              <div class="shop-item-info">
+                <div class="shop-item-name" style="color:#fbbf24;">Набор «Трио» (×1)</div>
+                <div class="shop-item-stock">Выгода 20% • Все 3 бустера</div>
+              </div>
+              <div class="shop-actions-row">
+                <button class="shop-buy-btn trio-btn" id="buyTrioBtn">
+                  <span class="coin-tiny">🪙</span> 600
+                </button>
+                <button class="shop-ad-btn trio-ad-btn" id="adTrioBtn" title="Получить набор Трио за 2 просмотра рекламы" aria-label="Получить набор Трио за 2 рекламы">
+                  <span>🎬</span> <span id="trioAdProgressText">0/2</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button id="closeShopBtn" class="secondary-btn" style="margin-top:14px;" aria-label="Закрыть магазин">
+            Готово
+          </button>
+        </div>
+      </div>
+
+      <!-- Модальное окно Коллекции -->
+      <div id="collectionModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="collectionTitle">
+        <div class="modal-card collection-modal-card">
+          <div class="shop-header-row">
+            <h2 id="collectionTitle" class="modal-title" style="margin:0;">КОЛЛЕКЦИЯ</h2>
+            <div class="meta-progress-pill" id="collectionProgressCounter">0 / 55</div>
+          </div>
+
+          <!-- Вехи наград за коллекцию -->
+          <div id="collectionMilestonesBar" class="milestones-bar"></div>
+
+          <!-- Вкладки 5 миров -->
+          <div id="collectionWorldTabs" class="collection-tabs" role="tablist"></div>
+
+          <!-- Сетка объектов выбранного мира -->
+          <div id="collectionGrid" class="collection-grid"></div>
+
+          <button id="closeCollectionBtn" class="secondary-btn" style="margin-top:12px;" aria-label="Закрыть коллекцию">
+            Закрыть
+          </button>
+        </div>
+      </div>
+
+      <!-- Модальное окно Достижений -->
+      <div id="achievementsModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="achievementsTitle">
+        <div class="modal-card achievements-modal-card">
+          <div class="shop-header-row">
+            <h2 id="achievementsTitle" class="modal-title" style="margin:0;">ДОСТИЖЕНИЯ</h2>
+            <div class="meta-progress-pill" id="achievementsProgressCounter">0 / 19</div>
+          </div>
+
+          <p style="font-size:12px; color:var(--text-dim); margin: 6px 0 12px; text-align:center;">
+            Выполняйте испытания во всех мирах и забирайте награду монетами.
+          </p>
+
+          <div id="achievementsList" class="achievements-list"></div>
+
+          <button id="closeAchievementsBtn" class="secondary-btn" style="margin-top:12px;" aria-label="Закрыть достижения">
+            Готово
+          </button>
+        </div>
+      </div>
+
+      <!-- Модальное окно Ежедневного бонуса -->
+      <div id="dailyModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="dailyTitle">
+        <div class="modal-card daily-modal-card">
+          <div class="shop-header-row">
+            <h2 id="dailyTitle" class="modal-title" style="margin:0;">БОНУС ДНЯ</h2>
+            <div class="meta-progress-pill" id="dailyStreakPill">День 1 / 7</div>
+          </div>
+
+          <p style="font-size:12px; color:var(--text-dim); margin: 6px 0 12px; text-align:center;">
+            Заходите каждый день подряд и получайте монеты и бустеры.
+          </p>
+
+          <div id="dailyRewardsGrid" class="daily-grid"></div>
+
+          <button id="claimDailyBtn" class="primary-btn restart-style" style="margin-top:12px;" aria-label="Забрать ежедневный бонус">
+            <span>🎁 Забрать награду</span>
+          </button>
+          <button id="closeDailyBtn" class="secondary-btn" style="margin-top:8px;" aria-label="Закрыть ежедневный бонус">
+            Закрыть
+          </button>
+        </div>
+      </div>
+
+      <!-- Модальное окно Политики конфиденциальности -->
+      <div id="privacyModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+        <div class="modal-card privacy-modal-card">
+          <h2 id="privacyTitle" class="modal-title" style="font-size:17px; margin-bottom:8px;">ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ</h2>
+          <div class="privacy-scroll-box">\n            <p>В браузерной версии для запуска игры регистрация не требуется. Игра хранит прогресс и настройки в локальном хранилище браузера. Чтобы удалить сохранения, очистите данные сайта в настройках браузера.</p>
+          </div>
+          <button id="closePrivacyBtn" class="secondary-btn" style="margin-top:12px;" aria-label="Закрыть политику конфиденциальности">
+            Понятно
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

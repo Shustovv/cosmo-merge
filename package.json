@@ -1,0 +1,18 @@
+{
+  "name": "cosmo-merge",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node test-physics-sim.js && node test-game-manager.js && node test-new-levels.js"
+  },
+  "dependencies": {
+    "matter-js": "^0.20.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.11"
+  }
+}
